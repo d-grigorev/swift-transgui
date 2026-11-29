@@ -15,6 +15,7 @@ implemented with original Swift/SwiftUI architecture.
 
 ```bash
 ./Scripts/make-app.sh          # release build → build/SwiftTransGUI.app
+./Scripts/make-dmg.sh          # drag-to-Applications image → build/SwiftTransGUI-<version>.dmg
 open build/SwiftTransGUI.app
 ```
 
