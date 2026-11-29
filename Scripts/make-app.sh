@@ -7,12 +7,29 @@ CONFIG="${1:-release}"
 APP_NAME="SwiftTransGUI"
 BUNDLE="build/${APP_NAME}.app"
 
-swift build -c "$CONFIG"
+if [ "$CONFIG" = "release" ]; then
+  # Universal binary (Apple Silicon + Intel) so the app opens on any Mac.
+  swift build -c release --arch arm64 --arch x86_64
+else
+  swift build -c "$CONFIG"
+fi
+
+BIN=""
+for candidate in ".build/apple/Products/Release/${APP_NAME}" ".build/${CONFIG}/${APP_NAME}"; do
+  if [ -f "$candidate" ]; then
+    BIN="$candidate"
+    break
+  fi
+done
+if [ -z "$BIN" ]; then
+  echo "error: built binary not found" >&2
+  exit 1
+fi
 
 rm -rf "$BUNDLE"
 mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 
-cp ".build/${CONFIG}/${APP_NAME}" "$BUNDLE/Contents/MacOS/${APP_NAME}"
+cp "$BIN" "$BUNDLE/Contents/MacOS/${APP_NAME}"
 cp "Scripts/Info.plist" "$BUNDLE/Contents/Info.plist"
 if [ -f "Resources/AppIcon.icns" ]; then
   cp "Resources/AppIcon.icns" "$BUNDLE/Contents/Resources/AppIcon.icns"

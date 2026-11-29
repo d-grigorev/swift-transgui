@@ -8,8 +8,8 @@ implemented with original Swift/SwiftUI architecture.
 
 ## Requirements
 
-- macOS 26+
-- Xcode 26 / Swift 6 toolchain
+- macOS 14 or newer to **run** (the release binary is universal: arm64 + x86_64)
+- Xcode 26 / Swift 6 toolchain to **build**
 
 ## Build & run
 

@@ -49,14 +49,23 @@ struct MainWindow: View {
                 ColumnsSetupSheet(customization: model.torrentColumnCustomization)
             }
             .modifier(MainAlerts())
-            .dropDestination(for: URL.self) { urls, _ in
-                let torrentFiles = urls.filter {
-                    $0.pathExtension.caseInsensitiveCompare("torrent") == .orderedSame
-                        || (try? $0.resourceValues(forKeys: [.typeIdentifierKey]))?.typeIdentifier
-                            == "public.torrent-file"
+            // macOS 13-compatible overload: (items, CGPoint) -> Bool
+            // (the DropSession variant is macOS 26+, unavailable at our
+            // deployment target). Returns true = accept the drop.
+            .dropDestination(for: URL.self) { (urls: [URL], _: CGPoint) -> Bool in
+                var torrentFiles: [URL] = []
+                for url in urls {
+                    let isExtension =
+                        url.pathExtension.caseInsensitiveCompare("torrent") == .orderedSame
+                    let values = try? url.resourceValues(forKeys: [.typeIdentifierKey])
+                    let isType = values?.typeIdentifier == "public.torrent-file"
+                    if isExtension || isType {
+                        torrentFiles.append(url)
+                    }
                 }
-                guard !torrentFiles.isEmpty else { return }
+                guard !torrentFiles.isEmpty else { return false }
                 model.addTorrentFiles(torrentFiles)
+                return true
             }
             .animation(.default, value: model.phase)
             // Close button / ⌘W → hide to the tray instead of closing. The
